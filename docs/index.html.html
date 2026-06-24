@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>つちのこ</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff8fbd">
+
+  <style>
+    body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff6fa;color:#4a3b43}
+    header{background:#ffb6d5;color:white;padding:14px 18px;text-align:center;font-size:24px;font-weight:bold;position:relative}
+    #clockBox{position:absolute;left:14px;top:10px;font-size:12px;text-align:left;line-height:1.5;background:rgba(255,255,255,.25);padding:6px 10px;border-radius:12px}
+    .container{max-width:1150px;margin:20px auto;padding:16px}
+    .card{background:white;border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 4px 12px rgba(255,120,170,.2)}
+    h2{margin-top:0;color:#e85b9a}
+    textarea,input,select{width:100%;padding:12px;border:2px solid #ffd0e3;border-radius:12px;font-size:16px;box-sizing:border-box;margin-top:8px;background:white}
+    button{background:#ff8fbd;color:white;border:none;padding:10px 16px;border-radius:999px;font-size:15px;cursor:pointer;margin:6px 4px 6px 0}
+    button:hover{background:#ff6faa}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .tab{background:#ffe3ef;color:#8a3a5c}.tab.active{background:#ff8fbd;color:white}
+    .page{display:none}.page.active{display:block}
+    .box{background:#fff0f6;padding:12px;border-radius:12px;margin-top:10px}
+    .small{font-size:13px;color:#8a6f7a}.notice{background:#fff0f6;border:2px solid #ffb6d5;border-radius:14px;padding:12px;margin-bottom:14px}
+    .danger{background:#d66}.mini-button{font-size:12px;padding:6px 10px}
+    .profile-header{height:160px;background:#ffe3ef;border-radius:18px;background-size:cover;background-position:center;margin-bottom:-45px}
+    .profile-icon{width:90px;height:90px;border-radius:50%;border:5px solid white;object-fit:cover;background:#ffd0e3;margin-left:20px}
+    .profile-name{margin-left:20px;font-size:22px;font-weight:bold;color:#e85b9a}
+    .chat-box{height:320px;overflow-y:auto;background:#fffafd;border:2px solid #ffd0e3;border-radius:18px;padding:12px;margin:12px 0}
+    .message{background:#ffe3ef;padding:10px 14px;border-radius:18px;margin:10px 0;max-width:85%}
+    .room-list{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}.room-item{display:flex;align-items:center;gap:4px;background:#fff0f6;border-radius:999px;padding:4px}
+    .room-button{background:#ffe3ef;color:#8a3a5c;border:2px solid #ffd0e3}.room-button.active{background:#ff8fbd;color:white}
+    .board-post{background:#fffafd;border:2px solid #ffd0e3;border-radius:14px;padding:12px;margin-top:10px}
+    .board-meta{color:#e85b9a;font-weight:bold;font-size:14px;margin-bottom:6px}
+    .quote{background:#fff0f6;border-left:5px solid #ff8fbd;padding:8px 10px;border-radius:8px;color:#6b4a58;margin-bottom:8px;font-size:14px}
+    .member-title{background:#ffe3ef;padding:8px 12px;border-radius:12px;margin-top:14px;color:#8a3a5c;font-weight:bold}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+    .calendar-day{min-height:120px;background:#fffafd;border:2px solid #ffd0e3;border-radius:12px;padding:8px;overflow:auto}
+    .calendar-date{font-weight:bold;color:#e85b9a;margin-bottom:6px}.calendar-task{font-size:12px;border-radius:10px;padding:6px;margin:4px 0;color:white}
+    .dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.task-table{width:100%;border-collapse:collapse;margin-top:10px}.task-table th,.task-table td{border:1px solid #ffd0e3;padding:8px;font-size:13px}.task-table th{background:#ffe3ef;color:#8a3a5c}
+    .color-row{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-top:8px}
+    canvas{max-width:100%}
+
+    .gantt-wrap{overflow-x:auto;background:#fffafd;border:2px solid #ffd0e3;border-radius:16px;padding:12px;margin-top:12px}
+    .gantt-grid{min-width:900px}
+    .gantt-head,.gantt-row{display:grid;grid-template-columns:160px repeat(var(--days),42px);align-items:center}
+    .gantt-head div{font-size:12px;color:#8a6f7a;text-align:center;padding:6px 0;border-bottom:2px solid #ffd0e3}
+    .gantt-label{font-size:13px;font-weight:bold;color:#8a3a5c;padding:8px;position:sticky;left:0;background:#fffafd;z-index:2;border-right:2px solid #ffd0e3}
+    .gantt-cell{height:38px;border-bottom:1px solid #ffd0e3;border-right:1px solid #ffe3ef;position:relative}
+    .gantt-bar{height:22px;border-radius:999px;color:white;font-size:12px;line-height:22px;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 2px 6px rgba(255,120,170,.25)}
+    .gantt-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.legend-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px}
+    @media(max-width:800px){#clockBox{position:static;margin-bottom:8px}.dashboard-grid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:1fr}.calendar-day{min-height:auto}}
+  </style>
+</head>
+
+<body>
+<header>
+  <div id="clockBox"></div>
+   つちのこ 
+</header>
+
+<div class="container">
+  <div id="noticeArea" class="notice">お知らせ：なし</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('accountPage', this)">アカウント</button>
+    <button class="tab" onclick="showPage('mypagePage', this)">マイページ</button>
+    <button class="tab" onclick="showPage('inboxPage', this)">受信箱</button>
+    <button class="tab" onclick="showPage('taskPage', this)">タスク管理</button>
+    <button class="tab" onclick="showPage('calendarPage', this)">全体カレンダー</button>
+    <button class="tab" onclick="showPage('ganttPage', this)">ガントチャート</button>
+    <button class="tab" onclick="showPage('dashboardPage', this)">進行状況</button>
+    <button class="tab" onclick="showPage('chatPage', this)">チャット</button>
+    <button class="tab" onclick="showPage('boardPage', this)">匿名掲示板</button>
+  </div>
+
+  <div id="accountPage" class="page active">
+    <div class="card"><h2>アカウント作成 / ログイン</h2>
+      <input id="accountEmail" type="email" placeholder="メールアドレス" />
+      <input id="accountName" placeholder="アカウント名" />
+      <button onclick="createOrLoginAccount()">作成 / ログイン</button>
+      <p class="small">現在のログイン：<span id="currentUserText">未ログイン</span></p>
+    </div>
+  </div>
+
+  <div id="mypagePage" class="page">
+    <div class="card"><h2>マイページ</h2>
+      <div id="profileHeader" class="profile-header"></div><img id="profileIcon" class="profile-icon" />
+      <p class="profile-name" id="profileNameText">未設定</p>
+      <p class="small">アカウントリンク：<span id="profileLinkText">未設定</span></p>
+      <input id="editAccountName" placeholder="アカウント名を変更" />
+      <input id="editAccountLink" placeholder="アカウントリンク 例：tsuchinoko-nana" />
+      <p class="small">アイコン画像</p><input id="iconInput" type="file" accept="image/*" onchange="loadImage(event, 'icon')" />
+      <p class="small">ヘッダー画像</p><input id="headerInput" type="file" accept="image/*" onchange="loadImage(event, 'header')" />
+      <button onclick="saveProfile()">プロフィール保存</button>
+    </div>
+  </div>
+
+  <div id="inboxPage" class="page">
+    <div class="card"><h2>匿名で質問・意見を送る</h2><textarea id="anonymousInput" rows="4" placeholder="思ったことをポンっと送ってね"></textarea><button onclick="sendAnonymous()">匿名で送る</button></div>
+    <div class="card"><h2>みんなで返信</h2><p class="small">1つの質問・意見につき、返信できるのは1人までです。</p><div id="adminQuestions"></div></div>
+    <div class="card"><h2>受信箱履歴</h2><button onclick="exportSelected('pdf')">PDF化</button><button onclick="exportSelected('word')">Word化</button><button onclick="exportSelected('excel')">Excel化</button><div id="inboxHistory"></div></div>
+  </div>
+
+  <div id="taskPage" class="page">
+    <div class="card"><h2>タスク追加・編集</h2>
+      <input id="taskTitle" placeholder="タスク名" />
+      <input id="taskOwner" placeholder="担当者" />
+      <input id="taskStart" type="date" />
+      <input id="taskDeadline" type="date" />
+      <select id="taskStatus"><option value="未着手">未着手</option><option value="進行中">進行中</option><option value="完了">完了</option></select>
+      <textarea id="taskMemo" rows="3" placeholder="メモ"></textarea><input type="hidden" id="editingTaskId" />
+      <button onclick="saveTask()">保存</button><button onclick="clearTaskForm()">入力クリア</button>
+    </div>
+    <div class="card"><h2>メンバー別タスク一覧</h2><div id="taskList"></div></div>
+  </div>
+
+  <div id="calendarPage" class="page">
+    <div class="card"><h2>全体タスクカレンダー</h2>
+      <input id="calendarMonth" type="month" onchange="renderCalendar()" />
+      <p class="small">期日が入っているタスクを、担当者色つきで表示します。タスクをクリックすると編集できます。</p>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+  </div>
+
+
+
+  <div id="ganttPage" class="page">
+    <div class="card"><h2>タスク ガントチャート</h2>
+      <input id="ganttMonth" type="month" onchange="renderGantt()" />
+      <p class="small">開始日〜期日を横棒で表示します。タスクをクリックすると編集できます。開始日が未設定の場合は期日1日分として表示します。</p>
+      <div id="ganttLegend" class="gantt-legend"></div>
+      <div class="gantt-wrap"><div id="ganttChart" class="gantt-grid"></div></div>
+    </div>
+  </div>
+
+  <div id="dashboardPage" class="page">    <div class="dashboard-grid">
+      <div class="card"><h2>進行状況 円グラフ</h2><canvas id="progressChart" width="420" height="420"></canvas></div>
+      <div class="card"><h2>メンバー色分け</h2><div id="memberColorList"></div></div>
+    </div>
+    <div class="card"><h2>一覧表</h2><p class="small">メンバー名・タスク名・進行状況を一覧できます。</p><div id="taskDashboardTable"></div></div>
+  </div>
+
+  <div id="chatPage" class="page">
+    <div class="card"><h2>つちのこチャット</h2><input id="newRoomName" placeholder="新しいトークルーム名" /><button onclick="addRoom()">トークルーム作成</button><div class="room-list" id="roomList"></div><p class="small">現在のルーム：<strong id="currentRoomName"></strong></p><div class="chat-box" id="chatBox"></div><textarea id="chatInputJa" rows="2" placeholder="日本語で返信"></textarea><textarea id="chatInputEn" rows="2" placeholder="Reply in English"></textarea><button onclick="sendChat()">送信 / Send</button></div>
+  </div>
+
+  <div id="boardPage" class="page">
+    <div class="card"><h2>匿名掲示板</h2><input id="newBoardName" placeholder="新しい掲示板名" /><button onclick="addBoard()">掲示板作成</button><div class="room-list" id="boardRoomList"></div><p class="small">現在の掲示板：<strong id="currentBoardName"></strong></p><div id="replyTargetBox" class="quote" style="display:none;"></div><textarea id="boardInput" rows="4" placeholder="匿名で書き込む"></textarea><button onclick="sendBoardPost()">投稿</button><button onclick="clearReplyTarget()">返信・引用を解除</button><div id="boardList"></div></div>
+  </div>
+</div>
+
+<script>
+let accounts=JSON.parse(localStorage.getItem("accounts"))||[];
+let currentUserEmail=localStorage.getItem("currentUserEmail")||"";
+let questions=JSON.parse(localStorage.getItem("questions"))||[];
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+let chats=JSON.parse(localStorage.getItem("chats"))||[];
+let boardPosts=JSON.parse(localStorage.getItem("boardPosts"))||[];
+let memberColors=JSON.parse(localStorage.getItem("memberColors"))||{};
+let rooms=JSON.parse(localStorage.getItem("rooms"))||[{id:"room-all",name:"全体連絡"},{id:"room-free",name:"雑談"}];
+let boards=JSON.parse(localStorage.getItem("boards"))||[{id:"board-main",name:"総合掲示板"}];
+let currentRoomId=localStorage.getItem("currentRoomId")||rooms[0].id;
+let currentBoardId=localStorage.getItem("currentBoardId")||boards[0].id;
+let replyTargetId=null, replyMode="";
+
+function saveData(){localStorage.setItem("accounts",JSON.stringify(accounts));localStorage.setItem("currentUserEmail",currentUserEmail);localStorage.setItem("questions",JSON.stringify(questions));localStorage.setItem("tasks",JSON.stringify(tasks));localStorage.setItem("chats",JSON.stringify(chats));localStorage.setItem("rooms",JSON.stringify(rooms));localStorage.setItem("currentRoomId",currentRoomId);localStorage.setItem("boards",JSON.stringify(boards));localStorage.setItem("currentBoardId",currentBoardId);localStorage.setItem("boardPosts",JSON.stringify(boardPosts));localStorage.setItem("memberColors",JSON.stringify(memberColors));}
+function getCurrentUser(){return accounts.find(a=>a.email===currentUserEmail)||null}
+function getCurrentUserName(){const u=getCurrentUser();return u?u.name:"未ログイン"}
+function requireLogin(){if(!getCurrentUser()){alert("先にアカウント作成 / ログインしてください");return false}return true}
+function showPage(pageId,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));document.getElementById(pageId).classList.add("active");btn.classList.add("active");renderAll()}
+function announce(t){document.getElementById("noticeArea").textContent="お知らせ："+t}
+
+function updateClock(){const d=new Date();const weeks=["日","月","火","水","木","金","土"];document.getElementById("clockBox").innerHTML=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${weeks[d.getDay()]}）<br>${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`}
+setInterval(updateClock,1000);
+
+function createOrLoginAccount(){const email=document.getElementById("accountEmail").value.trim();const name=document.getElementById("accountName").value.trim();if(!email||!name){alert("メールアドレスとアカウント名を書いてください");return}let a=accounts.find(x=>x.email===email);if(!a){a={email,name,link:"user-"+Date.now(),icon:"",header:""};accounts.push(a)}else{a.name=name||a.name}currentUserEmail=email;saveData();renderAccount();renderProfile();announce("ログインしました")}
+function renderAccount(){const u=getCurrentUser();document.getElementById("currentUserText").textContent=u?`${u.name} / ${u.email}`:"未ログイン"}
+function renderProfile(){const u=getCurrentUser();if(!u)return;document.getElementById("profileNameText").textContent=u.name;document.getElementById("profileLinkText").textContent=location.href.split("#")[0]+"#@"+u.link;document.getElementById("editAccountName").value=u.name;document.getElementById("editAccountLink").value=u.link;document.getElementById("profileIcon").src=u.icon||"";document.getElementById("profileHeader").style.backgroundImage=u.header?`url(${u.header})`:""}
+function loadImage(e,type){if(!requireLogin())return;const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const u=getCurrentUser();if(type==="icon")u.icon=ev.target.result;if(type==="header")u.header=ev.target.result;saveData();renderProfile()};r.readAsDataURL(f)}
+function saveProfile(){if(!requireLogin())return;const u=getCurrentUser();const n=document.getElementById("editAccountName").value.trim();const l=document.getElementById("editAccountLink").value.trim();if(!n||!l){alert("アカウント名とリンクを書いてください");return}if(accounts.find(a=>a.link===l&&a.email!==u.email)){alert("このアカウントリンクは既に使われています");return}u.name=n;u.link=l;saveData();renderAccount();renderProfile();announce("プロフィールを保存しました")}
+
+function sendAnonymous(){const text=document.getElementById("anonymousInput").value.trim();if(!text){alert("内容を書いてください");return}questions.unshift({id:Date.now(),text,answer:"",answerBy:"",receivedAt:new Date().toLocaleString(),answeredAt:""});document.getElementById("anonymousInput").value="";saveData();renderQuestions();renderInboxHistory();announce("新しい匿名メッセージを受信しました")}
+function renderQuestions(){const area=document.getElementById("adminQuestions");area.innerHTML="";const un=questions.filter(q=>!q.answer);un.forEach(q=>{const div=document.createElement("div");div.className="box";div.innerHTML=`<p><strong>未返信メッセージ</strong></p><p>${escapeHtml(q.text)}</p><p class="small">受信日時：${escapeHtml(q.receivedAt)}</p><textarea id="answer-${q.id}" rows="3" placeholder="返信を書く"></textarea><button onclick="answerQuestion(${q.id})">この質問に返信する</button>`;area.appendChild(div)});if(!un.length)area.innerHTML=`<p class="small">未返信メッセージはありません。</p>`}
+function answerQuestion(id){if(!requireLogin())return;const q=questions.find(x=>x.id===id);if(q.answer){alert("この質問には既に返信があります");return}const a=document.getElementById(`answer-${id}`).value.trim();if(!a){alert("返信を書いてください");return}q.answer=a;q.answerBy=getCurrentUserName();q.answeredAt=new Date().toLocaleString();saveData();renderQuestions();renderInboxHistory();announce(`${q.answerBy} が匿名メッセージに返信しました`)}
+function deleteQuestion(id){if(!confirm("この受信履歴を削除しますか？"))return;questions=questions.filter(q=>q.id!==id);saveData();renderQuestions();renderInboxHistory()}
+function renderInboxHistory(){const area=document.getElementById("inboxHistory");area.innerHTML="";questions.forEach(q=>{const div=document.createElement("div");div.className="box";div.innerHTML=`<label><input type="checkbox" class="exportCheck" value="${q.id}">選択</label><p><strong>質問・意見</strong></p><p>${escapeHtml(q.text)}</p><p><strong>返信</strong></p><p>${escapeHtml(q.answer||"未返信")}</p><p>返信者：${escapeHtml(q.answerBy||"未返信")}</p><p class="small">受信日時：${escapeHtml(q.receivedAt)}</p><p class="small">返信日時：${escapeHtml(q.answeredAt||"未返信")}</p><button class="mini-button danger" onclick="deleteQuestion(${q.id})">履歴削除</button>`;area.appendChild(div)});if(!questions.length)area.innerHTML=`<p class="small">受信履歴はまだありません。</p>`}
+
+function saveTask(){const id=document.getElementById("editingTaskId").value;const title=document.getElementById("taskTitle").value.trim();const owner=document.getElementById("taskOwner").value.trim()||"未設定";const start=document.getElementById("taskStart").value;const deadline=document.getElementById("taskDeadline").value;const status=document.getElementById("taskStatus").value;const memo=document.getElementById("taskMemo").value.trim();if(!title){alert("タスク名を書いてください");return}if(id){const t=tasks.find(x=>String(x.id)===String(id));t.title=title;t.owner=owner;t.start=start;t.deadline=deadline;t.status=status;t.memo=memo}else{tasks.push({id:Date.now(),title,owner,start,deadline,status,memo,createdAt:new Date().toLocaleString()})}ensureMemberColor(owner);saveData();clearTaskForm();renderAll()}
+function editTask(id){const t=tasks.find(x=>x.id===id);document.getElementById("editingTaskId").value=t.id;document.getElementById("taskTitle").value=t.title;document.getElementById("taskOwner").value=t.owner;document.getElementById("taskDeadline").value=t.deadline;document.getElementById("taskStatus").value=t.status;document.getElementById("taskMemo").value=t.memo;showPage("taskPage",document.querySelector("button[onclick*=taskPage]"))}
+function clearTaskForm(){document.getElementById("editingTaskId").value="";document.getElementById("taskTitle").value="";document.getElementById("taskOwner").value="";document.getElementById("taskDeadline").value="";document.getElementById("taskStatus").value="未着手";document.getElementById("taskMemo").value=""}
+function deleteTask(id){if(!confirm("このタスクを削除しますか？"))return;tasks=tasks.filter(t=>t.id!==id);saveData();renderAll()}
+function renderTasks(){const area=document.getElementById("taskList");area.innerHTML="";const owners=[...new Set(tasks.map(t=>t.owner||"未設定"))];owners.forEach(owner=>{const title=document.createElement("div");title.className="member-title";title.textContent=owner+" のタスク";area.appendChild(title);tasks.filter(t=>(t.owner||"未設定")===owner).forEach(task=>{const div=document.createElement("div");div.className="box";div.innerHTML=`<p><strong>${escapeHtml(task.title)}</strong></p><p>担当者：${escapeHtml(task.owner)}</p><p>開始日：${escapeHtml(task.start||"未設定")}</p><p>期限：${escapeHtml(task.deadline||"未設定")}</p><p>状態：${escapeHtml(task.status)}</p><p>メモ：${escapeHtml(task.memo||"")}</p><button onclick="editTask(${task.id})">編集</button><button class="danger" onclick="deleteTask(${task.id})">削除</button>`;area.appendChild(div)})});if(!tasks.length)area.innerHTML=`<p class="small">タスクはまだありません。</p>`}
+
+function ensureMemberColor(owner){if(!memberColors[owner]){const colors=["#ff8fbd","#7c3aed","#2563eb","#10b981","#f59e0b","#ef4444","#06b6d4","#8b5cf6"];memberColors[owner]=colors[Object.keys(memberColors).length%colors.length]}}
+function getOwners(){tasks.forEach(t=>ensureMemberColor(t.owner||"未設定"));return [...new Set(tasks.map(t=>t.owner||"未設定"))]}
+function updateMemberColor(owner,color){memberColors[owner]=color;saveData();renderAll()}
+function renderMemberColors(){const area=document.getElementById("memberColorList");area.innerHTML="";getOwners().forEach(owner=>{const div=document.createElement("div");div.className="color-row";div.innerHTML=`<span>${escapeHtml(owner)}</span><input type="color" value="${memberColors[owner]}" onchange="updateMemberColor('${escapeJs(owner)}', this.value)">`;area.appendChild(div)});if(!getOwners().length)area.innerHTML=`<p class="small">担当者つきタスクがまだありません。</p>`}
+function renderCalendar(){const input=document.getElementById("calendarMonth");if(!input.value){const now=new Date();input.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`}const [y,m]=input.value.split("-").map(Number);const last=new Date(y,m,0).getDate();const area=document.getElementById("calendarGrid");area.innerHTML="";for(let d=1;d<=last;d++){const date=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;const day=document.createElement("div");day.className="calendar-day";day.innerHTML=`<div class="calendar-date">${d}日</div>`;tasks.filter(t=>t.deadline===date).forEach(t=>{ensureMemberColor(t.owner||"未設定");const item=document.createElement("div");item.className="calendar-task";item.style.background=memberColors[t.owner||"未設定"];item.innerHTML=`${escapeHtml(t.owner)}<br>${escapeHtml(t.title)}<br>${escapeHtml(t.status)}`;item.onclick=()=>editTask(t.id);day.appendChild(item)});area.appendChild(day)}}
+function renderDashboardTable(){const area=document.getElementById("taskDashboardTable");let html=`<table class="task-table"><tr><th>色</th><th>メンバー名</th><th>タスク名</th><th>進行状況</th><th>開始日</th><th>期日</th><th>編集</th></tr>`;tasks.forEach(t=>{ensureMemberColor(t.owner||"未設定");html+=`<tr><td><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:${memberColors[t.owner||"未設定"]}"></span></td><td>${escapeHtml(t.owner)}</td><td>${escapeHtml(t.title)}</td><td>${escapeHtml(t.status)}</td><td>${escapeHtml(t.start||"未設定")}</td><td>${escapeHtml(t.deadline||"未設定")}</td><td><button class="mini-button" onclick="editTask(${t.id})">編集</button></td></tr>`});html+=`</table>`;area.innerHTML=tasks.length?html:`<p class="small">タスクはまだありません。</p>`}
+function renderProgressChart(){const c=document.getElementById("progressChart");if(!c)return;const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);const counts={"未着手":0,"進行中":0,"完了":0};tasks.forEach(t=>counts[t.status]=(counts[t.status]||0)+1);const total=tasks.length;const colors={"未着手":"#ffb6d5","進行中":"#ff8fbd","完了":"#8a3a5c"};let start=-Math.PI/2;Object.keys(counts).forEach(k=>{const val=counts[k];const angle=total?val/total*Math.PI*2:0;ctx.beginPath();ctx.moveTo(210,210);ctx.arc(210,210,150,start,start+angle);ctx.closePath();ctx.fillStyle=colors[k];ctx.fill();start+=angle});ctx.fillStyle="#4a3b43";ctx.font="18px sans-serif";ctx.textAlign="center";ctx.fillText(total?`全${total}件`:"タスクなし",210,210);let y=360;Object.keys(counts).forEach(k=>{ctx.fillStyle=colors[k];ctx.fillRect(95,y-12,14,14);ctx.fillStyle="#4a3b43";ctx.textAlign="left";ctx.font="14px sans-serif";ctx.fillText(`${k}: ${counts[k]}件`,115,y);y+=22})}
+
+
+function getTaskStart(t){if(t.start)return t.start;if(t.deadline)return t.deadline;if(t.createdAt){const d=new Date(t.createdAt);if(!isNaN(d))return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}return ""}
+function clamp(n,min,max){return Math.max(min,Math.min(max,n))}
+function renderGantt(){const input=document.getElementById("ganttMonth");if(!input)return;if(!input.value){const now=new Date();input.value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`}const [y,m]=input.value.split("-").map(Number);const last=new Date(y,m,0).getDate();const monthStart=new Date(y,m-1,1);const monthEnd=new Date(y,m-1,last);const chart=document.getElementById("ganttChart");const legend=document.getElementById("ganttLegend");chart.style.setProperty("--days",last);chart.innerHTML="";legend.innerHTML="";getOwners().forEach(owner=>{ensureMemberColor(owner);const sp=document.createElement("span");sp.innerHTML=`<span class="legend-dot" style="background:${memberColors[owner]}"></span>${escapeHtml(owner)}`;legend.appendChild(sp)});const head=document.createElement("div");head.className="gantt-head";head.innerHTML=`<div class="gantt-label">タスク</div>`+Array.from({length:last},(_,i)=>`<div>${i+1}</div>`).join("");chart.appendChild(head);const visible=tasks.filter(t=>{const st=getTaskStart(t);const en=t.deadline||st;if(!st||!en)return false;const sd=new Date(st);const ed=new Date(en);return ed>=monthStart&&sd<=monthEnd});visible.forEach(t=>{ensureMemberColor(t.owner||"未設定");const row=document.createElement("div");row.className="gantt-row";const label=document.createElement("div");label.className="gantt-label";label.innerHTML=`${escapeHtml(t.owner||"未設定")}<br><span class="small">${escapeHtml(t.title)}</span>`;row.appendChild(label);for(let d=1;d<=last;d++){const cell=document.createElement("div");cell.className="gantt-cell";row.appendChild(cell)}chart.appendChild(row);const sDate=new Date(getTaskStart(t));const eDate=new Date(t.deadline||getTaskStart(t));const startDay=clamp(Math.floor((sDate-monthStart)/86400000)+1,1,last);const endDay=clamp(Math.floor((eDate-monthStart)/86400000)+1,1,last);const bar=document.createElement("div");bar.className="gantt-bar";bar.style.background=memberColors[t.owner||"未設定"];bar.style.gridColumn=`${startDay+1} / ${endDay+2}`;bar.style.gridRow="1";bar.textContent=`${t.title} / ${t.status}`;bar.title=`${t.owner}：${t.title}（${getTaskStart(t)}〜${t.deadline||getTaskStart(t)}）`;bar.onclick=()=>editTask(t.id);row.appendChild(bar)});if(!visible.length){chart.innerHTML=`<p class="small">この月に表示できるタスクはありません。開始日または期日を入力してください。</p>`}}
+
+function addRoom(){const name=document.getElementById("newRoomName").value.trim();if(!name){alert("トークルーム名を書いてください");return}const room={id:"room-"+Date.now(),name};rooms.push(room);currentRoomId=room.id;document.getElementById("newRoomName").value="";saveData();renderRooms();renderChats()}
+function switchRoom(id){currentRoomId=id;saveData();renderRooms();renderChats()}
+function deleteRoom(id){if(rooms.length<=1){alert("最後のトークルームは削除できません");return}if(!confirm("このトークルームを削除しますか？"))return;rooms=rooms.filter(r=>r.id!==id);chats=chats.filter(c=>c.roomId!==id);if(currentRoomId===id)currentRoomId=rooms[0].id;saveData();renderRooms();renderChats()}
+function renderRooms(){const list=document.getElementById("roomList");const current=rooms.find(r=>r.id===currentRoomId);list.innerHTML="";rooms.forEach(room=>{const item=document.createElement("div");item.className="room-item";const btn=document.createElement("button");btn.className="room-button";if(room.id===currentRoomId)btn.classList.add("active");btn.textContent=room.name;btn.onclick=()=>switchRoom(room.id);const del=document.createElement("button");del.className="mini-button danger";del.textContent="削除";del.onclick=()=>deleteRoom(room.id);item.appendChild(btn);item.appendChild(del);list.appendChild(item)});document.getElementById("currentRoomName").textContent=current?current.name:""}
+function sendChat(){if(!requireLogin())return;const textJa=document.getElementById("chatInputJa").value.trim();const textEn=document.getElementById("chatInputEn").value.trim();if(!textJa&&!textEn){alert("日本語か英語のどちらかを書いてください");return}chats.push({id:Date.now(),roomId:currentRoomId,name:getCurrentUserName(),textJa,textEn,createdAt:new Date().toLocaleString()});document.getElementById("chatInputJa").value="";document.getElementById("chatInputEn").value="";saveData();renderChats()}
+function deleteChat(id){if(!confirm("このチャットの送信を取り消しますか？"))return;chats=chats.filter(c=>c.id!==id);saveData();renderChats()}
+function renderChats(){const box=document.getElementById("chatBox");box.innerHTML="";chats.filter(c=>c.roomId===currentRoomId).forEach(chat=>{const div=document.createElement("div");div.className="message";div.innerHTML=`<p><strong>${escapeHtml(chat.name)}</strong></p>${chat.textJa?`<p>🇯🇵 ${escapeHtml(chat.textJa).replace(/\n/g,"<br>")}</p>`:""}${chat.textEn?`<p>🇺🇸 ${escapeHtml(chat.textEn).replace(/\n/g,"<br>")}</p>`:""}<p class="small">${escapeHtml(chat.createdAt)}</p><button class="mini-button danger" onclick="deleteChat(${chat.id})">送信取り消し</button>`;box.appendChild(div)});box.scrollTop=box.scrollHeight}
+
+function addBoard(){const name=document.getElementById("newBoardName").value.trim();if(!name){alert("掲示板名を書いてください");return}const board={id:"board-"+Date.now(),name};boards.push(board);currentBoardId=board.id;document.getElementById("newBoardName").value="";saveData();renderBoards();renderBoard()}
+function switchBoard(id){currentBoardId=id;saveData();renderBoards();renderBoard()}
+function deleteBoard(id){if(boards.length<=1){alert("最後の掲示板は削除できません");return}if(!confirm("この掲示板を削除しますか？投稿も削除されます。"))return;boards=boards.filter(b=>b.id!==id);boardPosts=boardPosts.filter(p=>p.boardId!==id);if(currentBoardId===id)currentBoardId=boards[0].id;saveData();renderBoards();renderBoard()}
+function renderBoards(){const list=document.getElementById("boardRoomList");const current=boards.find(b=>b.id===currentBoardId);list.innerHTML="";boards.forEach(board=>{const item=document.createElement("div");item.className="room-item";const btn=document.createElement("button");btn.className="room-button";if(board.id===currentBoardId)btn.classList.add("active");btn.textContent=board.name;btn.onclick=()=>switchBoard(board.id);const del=document.createElement("button");del.className="mini-button danger";del.textContent="削除";del.onclick=()=>deleteBoard(board.id);item.appendChild(btn);item.appendChild(del);list.appendChild(item)});document.getElementById("currentBoardName").textContent=current?current.name:""}
+function sendBoardPost(){const text=document.getElementById("boardInput").value.trim();if(!text){alert("投稿内容を書いてください");return}const currentBoardPosts=boardPosts.filter(p=>p.boardId===currentBoardId);const replyTarget=replyTargetId?boardPosts.find(p=>p.id===replyTargetId):null;boardPosts.push({id:Date.now(),boardId:currentBoardId,number:currentBoardPosts.length+1,text,replyMode,replyTo:replyTarget?replyTarget.number:null,quoteText:replyTarget?replyTarget.text:"",createdAt:new Date().toLocaleString()});document.getElementById("boardInput").value="";clearReplyTarget();saveData();renderBoard()}
+function setReplyTarget(id,mode){const post=boardPosts.find(p=>p.id===id);if(!post)return;replyTargetId=id;replyMode=mode;const box=document.getElementById("replyTargetBox");box.style.display="block";if(mode==="quote"){box.innerHTML=`<strong>&gt;&gt;${post.number} を引用して返信中</strong><br>${escapeHtml(post.text)}`;document.getElementById("boardInput").value=`>>${post.number}\n`}else{box.innerHTML=`<strong>&gt;&gt;${post.number} に返信中</strong>`;document.getElementById("boardInput").value=`>>${post.number} `}document.getElementById("boardInput").focus()}
+function clearReplyTarget(){replyTargetId=null;replyMode="";const box=document.getElementById("replyTargetBox");box.style.display="none";box.innerHTML=""}
+function deleteBoardPost(id){if(!confirm("この掲示板投稿を削除しますか？"))return;boardPosts=boardPosts.filter(p=>p.id!==id);saveData();renderBoard()}
+function renderBoard(){const area=document.getElementById("boardList");area.innerHTML="";const posts=boardPosts.filter(p=>p.boardId===currentBoardId);posts.forEach(post=>{const div=document.createElement("div");div.className="board-post";div.innerHTML=`<div class="board-meta">${post.number}：匿名さん　${escapeHtml(post.createdAt)}</div>${post.replyTo?`<div class="quote">&gt;&gt;${post.replyTo}${post.replyMode==="quote"?`<br>${escapeHtml(post.quoteText)}`:""}</div>`:""}<p>${escapeHtml(post.text).replace(/\n/g,"<br>")}</p><button class="mini-button" onclick="setReplyTarget(${post.id}, 'reply')">普通に返信</button><button class="mini-button" onclick="setReplyTarget(${post.id}, 'quote')">引用して返信</button><button class="mini-button danger" onclick="deleteBoardPost(${post.id})">削除</button>`;area.appendChild(div)});if(!posts.length)area.innerHTML=`<p class="small">掲示板投稿はまだありません。</p>`}
+
+function getSelectedQuestions(){const ids=[...document.querySelectorAll(".exportCheck:checked")].map(c=>Number(c.value));return questions.filter(q=>ids.includes(q.id))}
+function exportSelected(type){const selected=getSelectedQuestions();if(!selected.length){alert("出力したい履歴を選択してください");return}const html=selected.map(q=>`<h2>匿名質問・意見</h2><p><strong>質問：</strong>${escapeHtml(q.text)}</p><p><strong>返信：</strong>${escapeHtml(q.answer||"未返信")}</p><p><strong>返信者：</strong>${escapeHtml(q.answerBy||"未返信")}</p><p><strong>受信日時：</strong>${escapeHtml(q.receivedAt)}</p><p><strong>返信日時：</strong>${escapeHtml(q.answeredAt||"未返信")}</p><hr>`).join("");if(type==="pdf"){const win=window.open("","_blank");win.document.write(`<html><body>${html}</body></html>`);win.document.close();win.print()}if(type==="word")downloadFile("tsuchinoko_history.doc",`<html><body>${html}</body></html>`,"application/msword");if(type==="excel"){let csv="質問,返信,返信者,受信日時,返信日時\n";selected.forEach(q=>{csv+=`"${csvSafe(q.text)}","${csvSafe(q.answer||"未返信")}","${csvSafe(q.answerBy||"未返信")}","${csvSafe(q.receivedAt)}","${csvSafe(q.answeredAt||"未返信")}"\n`});downloadFile("tsuchinoko_history.csv","\uFEFF"+csv,"text/csv")}}
+function downloadFile(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)}
+function csvSafe(text){return String(text).replaceAll('"','""').replaceAll("\n"," ")}
+function escapeHtml(text){return String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+function escapeJs(text){return String(text).replaceAll("\\","\\\\").replaceAll("'","\\'")}
+
+function renderAll(){renderAccount();renderProfile();renderQuestions();renderInboxHistory();renderTasks();renderCalendar();renderGantt();renderMemberColors();renderDashboardTable();renderProgressChart();renderRooms();renderChats();renderBoards();renderBoard()}
+updateClock();renderAll();
+</script>
+
+<script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./service-worker.js").then(()=>console.log("PWA ready")).catch(error=>console.log("PWA error",error))}
+</script>
+</body>
+</html>
